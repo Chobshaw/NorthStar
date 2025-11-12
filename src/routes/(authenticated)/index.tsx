@@ -92,7 +92,7 @@ function RouteComponent() {
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 						<SummaryCard
 							title="Tasks"
-							description="Organize and prioritize your daily tasks with smart scheduling and progress tracking."
+							description="Organise and prioritize your daily tasks with smart scheduling and progress tracking."
 							icon={CheckCircle}
 							mainStat={24}
 							mainStatLabel="Active"
@@ -149,5 +149,5 @@ function RouteComponent() {
 				</div>
 			</div>
 		</div>
-	)
+	);
 }

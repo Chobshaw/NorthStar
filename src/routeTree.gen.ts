@@ -22,11 +22,11 @@ import { Route as authenticatedFinancesIndexRouteImport } from './routes/(authen
 import { Route as authPagesSignInIndexRouteImport } from './routes/(auth-pages)/sign-in/index'
 import { Route as authenticatedTasksTodayRouteImport } from './routes/(authenticated)/tasks/today'
 import { Route as authenticatedTasksSettingsRouteImport } from './routes/(authenticated)/tasks/settings'
-import { Route as authenticatedTasksGroupsRouteImport } from './routes/(authenticated)/tasks/groups'
+import { Route as authenticatedTasksCategoriesRouteImport } from './routes/(authenticated)/tasks/categories'
 import { Route as authenticatedTasksAllRouteImport } from './routes/(authenticated)/tasks/all'
 import { Route as authenticatedHabitsTodayRouteImport } from './routes/(authenticated)/habits/today'
 import { Route as authenticatedHabitsSettingsRouteImport } from './routes/(authenticated)/habits/settings'
-import { Route as authenticatedHabitsGroupsRouteImport } from './routes/(authenticated)/habits/groups'
+import { Route as authenticatedHabitsCategoriesRouteImport } from './routes/(authenticated)/habits/categories'
 import { Route as authenticatedHabitsAnalyticsRouteImport } from './routes/(authenticated)/habits/analytics'
 import { Route as authenticatedHabitsAllRouteImport } from './routes/(authenticated)/habits/all'
 
@@ -100,10 +100,10 @@ const authenticatedTasksSettingsRoute =
     path: '/settings',
     getParentRoute: () => authenticatedTasksRouteRoute,
   } as any)
-const authenticatedTasksGroupsRoute =
-  authenticatedTasksGroupsRouteImport.update({
-    id: '/groups',
-    path: '/groups',
+const authenticatedTasksCategoriesRoute =
+  authenticatedTasksCategoriesRouteImport.update({
+    id: '/categories',
+    path: '/categories',
     getParentRoute: () => authenticatedTasksRouteRoute,
   } as any)
 const authenticatedTasksAllRoute = authenticatedTasksAllRouteImport.update({
@@ -123,10 +123,10 @@ const authenticatedHabitsSettingsRoute =
     path: '/settings',
     getParentRoute: () => authenticatedHabitsRouteRoute,
   } as any)
-const authenticatedHabitsGroupsRoute =
-  authenticatedHabitsGroupsRouteImport.update({
-    id: '/groups',
-    path: '/groups',
+const authenticatedHabitsCategoriesRoute =
+  authenticatedHabitsCategoriesRouteImport.update({
+    id: '/categories',
+    path: '/categories',
     getParentRoute: () => authenticatedHabitsRouteRoute,
   } as any)
 const authenticatedHabitsAnalyticsRoute =
@@ -148,11 +148,11 @@ export interface FileRoutesByFullPath {
   '/': typeof authenticatedIndexRoute
   '/habits/all': typeof authenticatedHabitsAllRoute
   '/habits/analytics': typeof authenticatedHabitsAnalyticsRoute
-  '/habits/groups': typeof authenticatedHabitsGroupsRoute
+  '/habits/categories': typeof authenticatedHabitsCategoriesRoute
   '/habits/settings': typeof authenticatedHabitsSettingsRoute
   '/habits/today': typeof authenticatedHabitsTodayRoute
   '/tasks/all': typeof authenticatedTasksAllRoute
-  '/tasks/groups': typeof authenticatedTasksGroupsRoute
+  '/tasks/categories': typeof authenticatedTasksCategoriesRoute
   '/tasks/settings': typeof authenticatedTasksSettingsRoute
   '/tasks/today': typeof authenticatedTasksTodayRoute
   '/sign-in': typeof authPagesSignInIndexRoute
@@ -167,11 +167,11 @@ export interface FileRoutesByTo {
   '/': typeof authenticatedIndexRoute
   '/habits/all': typeof authenticatedHabitsAllRoute
   '/habits/analytics': typeof authenticatedHabitsAnalyticsRoute
-  '/habits/groups': typeof authenticatedHabitsGroupsRoute
+  '/habits/categories': typeof authenticatedHabitsCategoriesRoute
   '/habits/settings': typeof authenticatedHabitsSettingsRoute
   '/habits/today': typeof authenticatedHabitsTodayRoute
   '/tasks/all': typeof authenticatedTasksAllRoute
-  '/tasks/groups': typeof authenticatedTasksGroupsRoute
+  '/tasks/categories': typeof authenticatedTasksCategoriesRoute
   '/tasks/settings': typeof authenticatedTasksSettingsRoute
   '/tasks/today': typeof authenticatedTasksTodayRoute
   '/sign-in': typeof authPagesSignInIndexRoute
@@ -190,11 +190,11 @@ export interface FileRoutesById {
   '/(authenticated)/': typeof authenticatedIndexRoute
   '/(authenticated)/habits/all': typeof authenticatedHabitsAllRoute
   '/(authenticated)/habits/analytics': typeof authenticatedHabitsAnalyticsRoute
-  '/(authenticated)/habits/groups': typeof authenticatedHabitsGroupsRoute
+  '/(authenticated)/habits/categories': typeof authenticatedHabitsCategoriesRoute
   '/(authenticated)/habits/settings': typeof authenticatedHabitsSettingsRoute
   '/(authenticated)/habits/today': typeof authenticatedHabitsTodayRoute
   '/(authenticated)/tasks/all': typeof authenticatedTasksAllRoute
-  '/(authenticated)/tasks/groups': typeof authenticatedTasksGroupsRoute
+  '/(authenticated)/tasks/categories': typeof authenticatedTasksCategoriesRoute
   '/(authenticated)/tasks/settings': typeof authenticatedTasksSettingsRoute
   '/(authenticated)/tasks/today': typeof authenticatedTasksTodayRoute
   '/(auth-pages)/sign-in/': typeof authPagesSignInIndexRoute
@@ -213,11 +213,11 @@ export interface FileRouteTypes {
     | '/'
     | '/habits/all'
     | '/habits/analytics'
-    | '/habits/groups'
+    | '/habits/categories'
     | '/habits/settings'
     | '/habits/today'
     | '/tasks/all'
-    | '/tasks/groups'
+    | '/tasks/categories'
     | '/tasks/settings'
     | '/tasks/today'
     | '/sign-in'
@@ -232,11 +232,11 @@ export interface FileRouteTypes {
     | '/'
     | '/habits/all'
     | '/habits/analytics'
-    | '/habits/groups'
+    | '/habits/categories'
     | '/habits/settings'
     | '/habits/today'
     | '/tasks/all'
-    | '/tasks/groups'
+    | '/tasks/categories'
     | '/tasks/settings'
     | '/tasks/today'
     | '/sign-in'
@@ -254,11 +254,11 @@ export interface FileRouteTypes {
     | '/(authenticated)/'
     | '/(authenticated)/habits/all'
     | '/(authenticated)/habits/analytics'
-    | '/(authenticated)/habits/groups'
+    | '/(authenticated)/habits/categories'
     | '/(authenticated)/habits/settings'
     | '/(authenticated)/habits/today'
     | '/(authenticated)/tasks/all'
-    | '/(authenticated)/tasks/groups'
+    | '/(authenticated)/tasks/categories'
     | '/(authenticated)/tasks/settings'
     | '/(authenticated)/tasks/today'
     | '/(auth-pages)/sign-in/'
@@ -368,11 +368,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authenticatedTasksSettingsRouteImport
       parentRoute: typeof authenticatedTasksRouteRoute
     }
-    '/(authenticated)/tasks/groups': {
-      id: '/(authenticated)/tasks/groups'
-      path: '/groups'
-      fullPath: '/tasks/groups'
-      preLoaderRoute: typeof authenticatedTasksGroupsRouteImport
+    '/(authenticated)/tasks/categories': {
+      id: '/(authenticated)/tasks/categories'
+      path: '/categories'
+      fullPath: '/tasks/categories'
+      preLoaderRoute: typeof authenticatedTasksCategoriesRouteImport
       parentRoute: typeof authenticatedTasksRouteRoute
     }
     '/(authenticated)/tasks/all': {
@@ -396,11 +396,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authenticatedHabitsSettingsRouteImport
       parentRoute: typeof authenticatedHabitsRouteRoute
     }
-    '/(authenticated)/habits/groups': {
-      id: '/(authenticated)/habits/groups'
-      path: '/groups'
-      fullPath: '/habits/groups'
-      preLoaderRoute: typeof authenticatedHabitsGroupsRouteImport
+    '/(authenticated)/habits/categories': {
+      id: '/(authenticated)/habits/categories'
+      path: '/categories'
+      fullPath: '/habits/categories'
+      preLoaderRoute: typeof authenticatedHabitsCategoriesRouteImport
       parentRoute: typeof authenticatedHabitsRouteRoute
     }
     '/(authenticated)/habits/analytics': {
@@ -423,7 +423,7 @@ declare module '@tanstack/react-router' {
 interface authenticatedHabitsRouteRouteChildren {
   authenticatedHabitsAllRoute: typeof authenticatedHabitsAllRoute
   authenticatedHabitsAnalyticsRoute: typeof authenticatedHabitsAnalyticsRoute
-  authenticatedHabitsGroupsRoute: typeof authenticatedHabitsGroupsRoute
+  authenticatedHabitsCategoriesRoute: typeof authenticatedHabitsCategoriesRoute
   authenticatedHabitsSettingsRoute: typeof authenticatedHabitsSettingsRoute
   authenticatedHabitsTodayRoute: typeof authenticatedHabitsTodayRoute
   authenticatedHabitsIndexRoute: typeof authenticatedHabitsIndexRoute
@@ -433,7 +433,7 @@ const authenticatedHabitsRouteRouteChildren: authenticatedHabitsRouteRouteChildr
   {
     authenticatedHabitsAllRoute: authenticatedHabitsAllRoute,
     authenticatedHabitsAnalyticsRoute: authenticatedHabitsAnalyticsRoute,
-    authenticatedHabitsGroupsRoute: authenticatedHabitsGroupsRoute,
+    authenticatedHabitsCategoriesRoute: authenticatedHabitsCategoriesRoute,
     authenticatedHabitsSettingsRoute: authenticatedHabitsSettingsRoute,
     authenticatedHabitsTodayRoute: authenticatedHabitsTodayRoute,
     authenticatedHabitsIndexRoute: authenticatedHabitsIndexRoute,
@@ -446,7 +446,7 @@ const authenticatedHabitsRouteRouteWithChildren =
 
 interface authenticatedTasksRouteRouteChildren {
   authenticatedTasksAllRoute: typeof authenticatedTasksAllRoute
-  authenticatedTasksGroupsRoute: typeof authenticatedTasksGroupsRoute
+  authenticatedTasksCategoriesRoute: typeof authenticatedTasksCategoriesRoute
   authenticatedTasksSettingsRoute: typeof authenticatedTasksSettingsRoute
   authenticatedTasksTodayRoute: typeof authenticatedTasksTodayRoute
   authenticatedTasksIndexRoute: typeof authenticatedTasksIndexRoute
@@ -455,7 +455,7 @@ interface authenticatedTasksRouteRouteChildren {
 const authenticatedTasksRouteRouteChildren: authenticatedTasksRouteRouteChildren =
   {
     authenticatedTasksAllRoute: authenticatedTasksAllRoute,
-    authenticatedTasksGroupsRoute: authenticatedTasksGroupsRoute,
+    authenticatedTasksCategoriesRoute: authenticatedTasksCategoriesRoute,
     authenticatedTasksSettingsRoute: authenticatedTasksSettingsRoute,
     authenticatedTasksTodayRoute: authenticatedTasksTodayRoute,
     authenticatedTasksIndexRoute: authenticatedTasksIndexRoute,

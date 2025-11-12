@@ -26,8 +26,8 @@ const navigationItems: NavigationItem[] = [
 		icon: Calendar,
 	},
 	{
-		title: "Groups",
-		href: "/tasks/groups",
+		title: "Categories",
+		href: "/tasks/categories",
 		icon: FolderOpen,
 	},
 	{
@@ -45,10 +45,10 @@ function TasksLayout() {
 	return (
 		<ModuleLayout
 			moduleName="Tasks"
-			moduleDescription="Organize and track your daily tasks"
+			moduleDescription="Organise and track your daily tasks"
 			moduleIcon={CheckCircle}
 			navigationItems={navigationItems}
 			themeColor="green"
 		/>
-	)
+	);
 }

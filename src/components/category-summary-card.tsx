@@ -10,7 +10,7 @@ import {
 	CardTitle,
 } from "@/components/ui/card";
 
-const groupCardVariants = tv({
+const categoryCardVariants = tv({
 	slots: {
 		card: "hover:shadow-lg transition-all duration-200 hover:-translate-y-1",
 		iconContainer: "p-2 rounded-lg shadow-sm text-white",
@@ -53,7 +53,7 @@ const groupCardVariants = tv({
 	},
 });
 
-interface GroupData {
+interface CategoryData {
 	id: string;
 	name: string;
 	description: string;
@@ -74,19 +74,19 @@ interface GroupData {
 	actionHref: string;
 }
 
-interface GroupSummaryCardProps {
-	group: GroupData;
-	onSettingsClick?: (groupId: string) => void;
+interface CategorySummaryCardProps {
+	category: CategoryData;
+	onSettingsClick?: (categoryId: string) => void;
 }
 
-export function GroupSummaryCard({
-	group,
+export function CategorySummaryCard({
+	category,
 	onSettingsClick,
-}: GroupSummaryCardProps) {
-	const { card, iconContainer, progressBar } = groupCardVariants({
-		themeColor: group.themeColor || "green",
+}: CategorySummaryCardProps) {
+	const { card, iconContainer, progressBar } = categoryCardVariants({
+		themeColor: category.themeColor || "green",
 	});
-	const Icon = group.icon;
+	const Icon = category.icon;
 
 	return (
 		<Card className={card()}>
@@ -97,17 +97,17 @@ export function GroupSummaryCard({
 							<Icon className="w-5 h-5" />
 						</div>
 						<div>
-							<CardTitle className="text-lg">{group.name}</CardTitle>
+							<CardTitle className="text-lg">{category.name}</CardTitle>
 							<CardDescription className="text-sm">
-								{group.description}
+								{category.description}
 							</CardDescription>
 						</div>
 					</div>
 					<Button
 						variant="ghost"
 						size="sm"
-						className="opacity-0 group-hover:opacity-100 transition-opacity"
-						onClick={() => onSettingsClick?.(group.id)}
+						className="opacity-0 category-hover:opacity-100 transition-opacity"
+						onClick={() => onSettingsClick?.(category.id)}
 					>
 						<Settings className="w-4 h-4" />
 					</Button>
@@ -117,23 +117,23 @@ export function GroupSummaryCard({
 				<div className="space-y-3">
 					<div className="flex justify-between text-sm">
 						<span className="text-slate-600 dark:text-slate-400">
-							{group.progressLabel}
+							{category.progressLabel}
 						</span>
-						<span className="font-medium">{group.progressPercent}%</span>
+						<span className="font-medium">{category.progressPercent}%</span>
 					</div>
 					<div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
 						<div
 							className={progressBar()}
-							style={{ width: `${group.progressPercent}%` }}
+							style={{ width: `${category.progressPercent}%` }}
 						/>
 					</div>
 					<div className="flex justify-between text-xs text-slate-500">
-						<span>{group.leftBottomText}</span>
-						<span>{group.rightBottomText}</span>
+						<span>{category.leftBottomText}</span>
+						<span>{category.rightBottomText}</span>
 					</div>
 				</div>
 				<Button className="w-full mt-4" variant="outline" asChild>
-					<a href={group.actionHref}>{group.actionText}</a>
+					<a href={category.actionHref}>{category.actionText}</a>
 				</Button>
 			</CardContent>
 		</Card>

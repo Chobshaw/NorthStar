@@ -129,8 +129,8 @@ function RouteComponent() {
 									<FolderOpen className="w-6 h-6 text-purple-600 dark:text-purple-400" />
 								</div>
 								<div>
-									<CardTitle className="text-xl">Habit Groups</CardTitle>
-									<CardDescription>Organize habits by category</CardDescription>
+									<CardTitle className="text-xl">Habit Categories</CardTitle>
+									<CardDescription>Organise habits by category</CardDescription>
 								</div>
 							</div>
 						</CardHeader>
@@ -139,12 +139,12 @@ function RouteComponent() {
 								className="w-full bg-purple-500 hover:bg-purple-600"
 								asChild
 							>
-								<a href="/habits/groups">Manage Groups</a>
+								<a href="/habits/categories">Manage Categories</a>
 							</Button>
 						</CardContent>
 					</Card>
 				</div>
 			</div>
 		</div>
-	)
+	);
 }

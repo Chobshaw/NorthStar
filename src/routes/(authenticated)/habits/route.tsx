@@ -26,8 +26,8 @@ const navigationItems: NavigationItem[] = [
 		icon: Calendar,
 	},
 	{
-		title: "Groups",
-		href: "/habits/groups",
+		title: "Categories",
+		href: "/habits/categories",
 		icon: FolderOpen,
 	},
 	{

@@ -30,7 +30,7 @@ function RouteComponent() {
 				<div className="mb-8">
 					<ModuleHeader
 						title="Welcome to Tasks"
-						description="Stay organized and productive with your task management"
+						description="Stay organised and productive with your task management"
 						buttonText="New Task"
 						buttonIcon={Plus}
 						themeColor="green"
@@ -66,7 +66,7 @@ function RouteComponent() {
 						<StatsCard
 							icon={FolderOpen}
 							value={5}
-							label="Task Groups"
+							label="Task Categories"
 							sublabel="Active"
 							themeColor="purple"
 						/>
@@ -128,8 +128,8 @@ function RouteComponent() {
 									<FolderOpen className="w-6 h-6 text-purple-600 dark:text-purple-400" />
 								</div>
 								<div>
-									<CardTitle className="text-xl">Task Groups</CardTitle>
-									<CardDescription>Organize tasks by category</CardDescription>
+									<CardTitle className="text-xl">Task Categories</CardTitle>
+									<CardDescription>Organise tasks by category</CardDescription>
 								</div>
 							</div>
 						</CardHeader>
@@ -138,12 +138,12 @@ function RouteComponent() {
 								className="w-full bg-purple-500 hover:bg-purple-600"
 								asChild
 							>
-								<a href="/tasks/groups">Manage Groups</a>
+								<a href="/tasks/categories">Manage Categories</a>
 							</Button>
 						</CardContent>
 					</Card>
 				</div>
 			</div>
 		</div>
-	)
+	);
 }

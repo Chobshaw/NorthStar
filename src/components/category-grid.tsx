@@ -1,6 +1,6 @@
 import { tv } from "tailwind-variants";
 
-const groupGridVariants = tv({
+const categoryGridVariants = tv({
 	base: "grid gap-6 mb-8",
 	variants: {
 		columns: {
@@ -15,18 +15,20 @@ const groupGridVariants = tv({
 	},
 });
 
-interface GroupGridProps {
+interface CategoryGridProps {
 	children: React.ReactNode;
 	columns?: 1 | 2 | 3 | 4;
 	className?: string;
 }
 
-export function GroupGrid({
+export function CategoryGrid({
 	children,
 	columns = 3,
 	className,
-}: GroupGridProps) {
+}: CategoryGridProps) {
 	return (
-		<div className={groupGridVariants({ columns, className })}>{children}</div>
+		<div className={categoryGridVariants({ columns, className })}>
+			{children}
+		</div>
 	);
 }

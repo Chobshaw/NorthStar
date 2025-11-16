@@ -21,6 +21,7 @@ import { Route as authenticatedHabitsIndexRouteImport } from './routes/(authenti
 import { Route as authenticatedFinancesIndexRouteImport } from './routes/(authenticated)/finances/index'
 import { Route as authPagesSignInIndexRouteImport } from './routes/(auth-pages)/sign-in/index'
 import { Route as authenticatedTasksTodayRouteImport } from './routes/(authenticated)/tasks/today'
+import { Route as authenticatedTasksTasksRouteImport } from './routes/(authenticated)/tasks/tasks'
 import { Route as authenticatedTasksSettingsRouteImport } from './routes/(authenticated)/tasks/settings'
 import { Route as authenticatedTasksCategoriesRouteImport } from './routes/(authenticated)/tasks/categories'
 import { Route as authenticatedTasksAllRouteImport } from './routes/(authenticated)/tasks/all'
@@ -94,6 +95,11 @@ const authenticatedTasksTodayRoute = authenticatedTasksTodayRouteImport.update({
   path: '/today',
   getParentRoute: () => authenticatedTasksRouteRoute,
 } as any)
+const authenticatedTasksTasksRoute = authenticatedTasksTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => authenticatedTasksRouteRoute,
+} as any)
 const authenticatedTasksSettingsRoute =
   authenticatedTasksSettingsRouteImport.update({
     id: '/settings',
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/tasks/all': typeof authenticatedTasksAllRoute
   '/tasks/categories': typeof authenticatedTasksCategoriesRoute
   '/tasks/settings': typeof authenticatedTasksSettingsRoute
+  '/tasks/tasks': typeof authenticatedTasksTasksRoute
   '/tasks/today': typeof authenticatedTasksTodayRoute
   '/sign-in': typeof authPagesSignInIndexRoute
   '/finances': typeof authenticatedFinancesIndexRoute
@@ -173,6 +180,7 @@ export interface FileRoutesByTo {
   '/tasks/all': typeof authenticatedTasksAllRoute
   '/tasks/categories': typeof authenticatedTasksCategoriesRoute
   '/tasks/settings': typeof authenticatedTasksSettingsRoute
+  '/tasks/tasks': typeof authenticatedTasksTasksRoute
   '/tasks/today': typeof authenticatedTasksTodayRoute
   '/sign-in': typeof authPagesSignInIndexRoute
   '/finances': typeof authenticatedFinancesIndexRoute
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/(authenticated)/tasks/all': typeof authenticatedTasksAllRoute
   '/(authenticated)/tasks/categories': typeof authenticatedTasksCategoriesRoute
   '/(authenticated)/tasks/settings': typeof authenticatedTasksSettingsRoute
+  '/(authenticated)/tasks/tasks': typeof authenticatedTasksTasksRoute
   '/(authenticated)/tasks/today': typeof authenticatedTasksTodayRoute
   '/(auth-pages)/sign-in/': typeof authPagesSignInIndexRoute
   '/(authenticated)/finances/': typeof authenticatedFinancesIndexRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/tasks/all'
     | '/tasks/categories'
     | '/tasks/settings'
+    | '/tasks/tasks'
     | '/tasks/today'
     | '/sign-in'
     | '/finances'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/tasks/all'
     | '/tasks/categories'
     | '/tasks/settings'
+    | '/tasks/tasks'
     | '/tasks/today'
     | '/sign-in'
     | '/finances'
@@ -260,6 +271,7 @@ export interface FileRouteTypes {
     | '/(authenticated)/tasks/all'
     | '/(authenticated)/tasks/categories'
     | '/(authenticated)/tasks/settings'
+    | '/(authenticated)/tasks/tasks'
     | '/(authenticated)/tasks/today'
     | '/(auth-pages)/sign-in/'
     | '/(authenticated)/finances/'
@@ -361,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authenticatedTasksTodayRouteImport
       parentRoute: typeof authenticatedTasksRouteRoute
     }
+    '/(authenticated)/tasks/tasks': {
+      id: '/(authenticated)/tasks/tasks'
+      path: '/tasks'
+      fullPath: '/tasks/tasks'
+      preLoaderRoute: typeof authenticatedTasksTasksRouteImport
+      parentRoute: typeof authenticatedTasksRouteRoute
+    }
     '/(authenticated)/tasks/settings': {
       id: '/(authenticated)/tasks/settings'
       path: '/settings'
@@ -448,6 +467,7 @@ interface authenticatedTasksRouteRouteChildren {
   authenticatedTasksAllRoute: typeof authenticatedTasksAllRoute
   authenticatedTasksCategoriesRoute: typeof authenticatedTasksCategoriesRoute
   authenticatedTasksSettingsRoute: typeof authenticatedTasksSettingsRoute
+  authenticatedTasksTasksRoute: typeof authenticatedTasksTasksRoute
   authenticatedTasksTodayRoute: typeof authenticatedTasksTodayRoute
   authenticatedTasksIndexRoute: typeof authenticatedTasksIndexRoute
 }
@@ -457,6 +477,7 @@ const authenticatedTasksRouteRouteChildren: authenticatedTasksRouteRouteChildren
     authenticatedTasksAllRoute: authenticatedTasksAllRoute,
     authenticatedTasksCategoriesRoute: authenticatedTasksCategoriesRoute,
     authenticatedTasksSettingsRoute: authenticatedTasksSettingsRoute,
+    authenticatedTasksTasksRoute: authenticatedTasksTasksRoute,
     authenticatedTasksTodayRoute: authenticatedTasksTodayRoute,
     authenticatedTasksIndexRoute: authenticatedTasksIndexRoute,
   }

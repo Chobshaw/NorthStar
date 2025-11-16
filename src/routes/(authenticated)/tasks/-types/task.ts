@@ -6,4 +6,5 @@ export type Task = {
 	dueDate?: Date | null;
 	isCompleted: boolean;
 	completedAt?: Date | null;
+	orderIndex: number;
 };

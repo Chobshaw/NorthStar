@@ -11,17 +11,17 @@ import { ModuleLayout, type NavigationItem } from "@/components/module-layout";
 
 const navigationItems: NavigationItem[] = [
 	{
-		title: "Overview",
-		href: "/tasks",
+		title: "Tasks",
+		href: "/tasks/tasks",
 		icon: CheckCircle,
 	},
 	{
-		title: "All Tasks",
+		title: "All Tasks (Old)",
 		href: "/tasks/all",
 		icon: List,
 	},
 	{
-		title: "Today",
+		title: "Today (Old)",
 		href: "/tasks/today",
 		icon: Calendar,
 	},

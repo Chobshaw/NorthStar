@@ -59,32 +59,32 @@ function AllTasksPage() {
 	const handleEditTitle = (taskId: string, title: string) => {
 		editTaskMutation.mutate({
 			taskId: taskId,
-			edit_type: "title",
-			new_value: title,
+			editType: "title",
+			newValue: title,
 		});
 	};
 
 	const handleEditDescription = (taskId: string, description: string) => {
 		editTaskMutation.mutate({
 			taskId: taskId,
-			edit_type: "description",
-			new_value: description || null,
+			editType: "description",
+			newValue: description || null,
 		});
 	};
 
 	const handleEditCompleted = (taskId: string, isCompleted: boolean) => {
 		editTaskMutation.mutate({
 			taskId: taskId,
-			edit_type: "is_completed",
-			new_value: isCompleted,
+			editType: "is_completed",
+			newValue: isCompleted,
 		});
 	};
 
 	const handleEditDueDate = (taskId: string, dueDate: Date | undefined) => {
 		editTaskMutation.mutate({
 			taskId: taskId,
-			edit_type: "due_date",
-			new_value: dueDate || null,
+			editType: "due_date",
+			newValue: dueDate || null,
 		});
 	};
 

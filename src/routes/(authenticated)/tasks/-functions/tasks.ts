@@ -18,10 +18,11 @@ export const getTasks = createServerFn({ method: "GET" }).handler(async () => {
 			dueDate: task.dueDate,
 			isCompleted: isNotNull(task.completedAt).mapWith(Boolean),
 			completedAt: task.completedAt,
+			orderIndex: task.orderIndex,
 		})
 		.from(task)
 		.where(eq(task.userId, userId))
-		.orderBy(desc(task.createdAt));
+		.orderBy(desc(task.orderIndex), desc(task.createdAt));
 });
 
 export const getTasksQueryOptions = () => ({
@@ -54,6 +55,7 @@ type Task = {
 	dueDate: Date | null;
 	isCompleted: boolean;
 	completedAt: Date | null;
+	orderIndex: number;
 };
 
 export const useCreateTask = () => {
@@ -78,6 +80,7 @@ export const useCreateTask = () => {
 					dueDate: null,
 					isCompleted: false,
 					completedAt: null,
+					orderIndex: Date.now() / 1000,
 				},
 				...old,
 			]);
@@ -101,52 +104,55 @@ export const useCreateTask = () => {
 
 const EditTaskCompletedSchema = z.object({
 	taskId: z.uuid(),
-	edit_type: z.literal("is_completed"),
-	new_value: z.boolean(),
+	editType: z.literal("is_completed"),
+	newValue: z.boolean(),
 });
 
 const EditTaskTitleSchema = z.object({
 	taskId: z.uuid(),
-	edit_type: z.literal("title"),
-	new_value: z.string().min(2).max(100),
+	editType: z.literal("title"),
+	newValue: z.string().min(2).max(100),
 });
 
 const EditTaskDescriptionSchema = z.object({
 	taskId: z.uuid(),
-	edit_type: z.literal("description"),
-	new_value: z.string().max(500).nullable(),
+	editType: z.literal("description"),
+	newValue: z.string().max(500).nullable(),
 });
 
 const EditTaskDueDateSchema = z.object({
 	taskId: z.uuid(),
-	edit_type: z.literal("due_date"),
-	new_value: z.date().nullable(),
+	editType: z.literal("due_date"),
+	newValue: z.date().nullable(),
 });
 
-type EditTaskInput =
-	| z.infer<typeof EditTaskCompletedSchema>
-	| z.infer<typeof EditTaskTitleSchema>
-	| z.infer<typeof EditTaskDescriptionSchema>
-	| z.infer<typeof EditTaskDueDateSchema>;
+const EditTaskOrderSchema = z.object({
+	taskId: z.uuid(),
+	editType: z.literal("order_index"),
+	newValue: z.number(),
+});
+
+const EditTaskRequestSchema = z.discriminatedUnion("editType", [
+	EditTaskCompletedSchema,
+	EditTaskTitleSchema,
+	EditTaskDescriptionSchema,
+	EditTaskDueDateSchema,
+	EditTaskOrderSchema,
+]);
+
+type EditTaskInput = z.infer<typeof EditTaskRequestSchema>;
 
 export const editTask = createServerFn({ method: "POST" })
-	.inputValidator(
-		z.discriminatedUnion("edit_type", [
-			EditTaskCompletedSchema,
-			EditTaskTitleSchema,
-			EditTaskDescriptionSchema,
-			EditTaskDueDateSchema,
-		]),
-	)
+	.inputValidator(EditTaskRequestSchema)
 	.handler(async ({ data }) => {
 		const { userId } = await getUserId();
 		const db = getDatabase();
-		switch (data.edit_type) {
+		switch (data.editType) {
 			case "is_completed":
 				await db
 					.update(task)
 					.set({
-						completedAt: data.new_value ? new Date() : null,
+						completedAt: data.newValue ? new Date() : null,
 					})
 					.where(and(eq(task.id, data.taskId), eq(task.userId, userId)));
 				break;
@@ -154,7 +160,7 @@ export const editTask = createServerFn({ method: "POST" })
 				await db
 					.update(task)
 					.set({
-						title: data.new_value,
+						title: data.newValue,
 					})
 					.where(and(eq(task.id, data.taskId), eq(task.userId, userId)));
 				break;
@@ -162,7 +168,7 @@ export const editTask = createServerFn({ method: "POST" })
 				await db
 					.update(task)
 					.set({
-						description: data.new_value,
+						description: data.newValue,
 					})
 					.where(and(eq(task.id, data.taskId), eq(task.userId, userId)));
 				break;
@@ -170,9 +176,20 @@ export const editTask = createServerFn({ method: "POST" })
 				await db
 					.update(task)
 					.set({
-						dueDate: data.new_value,
+						dueDate: data.newValue,
 					})
 					.where(and(eq(task.id, data.taskId), eq(task.userId, userId)));
+				break;
+			case "order_index":
+				await db
+					.update(task)
+					.set({
+						orderIndex: data.newValue,
+					})
+					.where(and(eq(task.id, data.taskId), eq(task.userId, userId)));
+				break;
+			default:
+				break;
 		}
 	});
 
@@ -189,26 +206,30 @@ export const useEditTask = () => {
 
 			// Optimistically update to the new value
 			queryClient.setQueryData<Task[]>(["tasks", "all"], (old = []) =>
-				old.map((task) => {
-					if (task.id !== editData.taskId) return task;
+				old
+					.map((task) => {
+						if (task.id !== editData.taskId) return task;
 
-					switch (editData.edit_type) {
-						case "is_completed":
-							return {
-								...task,
-								isCompleted: editData.new_value,
-								completedAt: editData.new_value ? new Date() : null,
-							};
-						case "title":
-							return { ...task, title: editData.new_value };
-						case "description":
-							return { ...task, description: editData.new_value };
-						case "due_date":
-							return { ...task, dueDate: editData.new_value };
-						default:
-							return task;
-					}
-				}),
+						switch (editData.editType) {
+							case "is_completed":
+								return {
+									...task,
+									isCompleted: editData.newValue,
+									completedAt: editData.newValue ? new Date() : null,
+								};
+							case "title":
+								return { ...task, title: editData.newValue };
+							case "description":
+								return { ...task, description: editData.newValue };
+							case "due_date":
+								return { ...task, dueDate: editData.newValue };
+							case "order_index":
+								return { ...task, orderIndex: editData.newValue };
+							default:
+								return task;
+						}
+					})
+					.sort((a, b) => b.orderIndex - a.orderIndex),
 			);
 
 			// Return a context object with the snapshotted value

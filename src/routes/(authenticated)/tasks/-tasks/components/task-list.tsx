@@ -1,12 +1,13 @@
 import { SortableList } from "@/components/sortable-list";
 import { ItemGroup } from "@/components/ui/item";
-import { TaskItem } from "@/routes/(authenticated)/tasks/-components/task-item";
-import type { Task } from "@/routes/(authenticated)/tasks/-types/task";
+import { TaskItem } from "@/routes/(authenticated)/tasks/-tasks/components/task-item";
+import type { Task } from "@/routes/(authenticated)/tasks/-tasks/types";
 
 interface TaskListProps {
 	tasks: Array<Task>;
 	onTaskSelect?: (task: Task) => void;
 	onTaskComplete?: (taskId: string, isCompleted: boolean) => void;
+	onTaskFlag?: (taskId: string, isFlagged: boolean) => void;
 	onTaskDelete?: (taskId: string) => void;
 	onTaskReorder?: (tasks: Task[], newIndex: number) => void;
 	selectedTaskId?: string | null;
@@ -16,11 +17,11 @@ export function TaskList({
 	tasks,
 	onTaskSelect,
 	onTaskComplete,
+	onTaskFlag,
 	onTaskDelete,
 	onTaskReorder,
 	selectedTaskId,
 }: TaskListProps) {
-	console.log("Rendering TaskList with tasks:", tasks);
 	return (
 		<SortableList
 			items={tasks}
@@ -37,6 +38,7 @@ export function TaskList({
 						onTaskSelect={onTaskSelect}
 						onTaskComplete={onTaskComplete}
 						onTaskDelete={onTaskDelete}
+						onTaskFlag={onTaskFlag}
 						isSelected={selectedTaskId === task.id}
 					/>
 				))}

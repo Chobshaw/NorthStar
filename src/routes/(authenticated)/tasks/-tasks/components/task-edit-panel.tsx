@@ -7,14 +7,17 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
-import { TaskEditContent } from "@/routes/(authenticated)/tasks/-components/task-edit-content";
-import type { Task } from "@/routes/(authenticated)/tasks/-types/task";
+import type { Category } from "@/routes/(authenticated)/tasks/-categories/types";
+import { TaskEditContent } from "@/routes/(authenticated)/tasks/-tasks/components/task-edit-content";
+import type { Task } from "@/routes/(authenticated)/tasks/-tasks/types";
 
 interface TaskEditPanelProps {
 	task: Task | null;
+	categories: Category[];
 	onClose: () => void;
 	onEditTitle?: (taskId: string, title: string) => void;
 	onEditDescription?: (taskId: string, description: string) => void;
+	onEditCategory?: (taskId: string, category: Category | null) => void;
 	onEditDueDate?: (taskId: string, date: Date | undefined) => void;
 	isMobile?: boolean;
 	isTablet?: boolean;
@@ -22,9 +25,11 @@ interface TaskEditPanelProps {
 
 export function TaskEditPanel({
 	task,
+	categories,
 	onClose,
 	onEditTitle,
 	onEditDescription,
+	onEditCategory,
 	onEditDueDate,
 	isMobile = false,
 	isTablet = false,
@@ -53,8 +58,10 @@ export function TaskEditPanel({
 						<TaskEditContent
 							key={task.id}
 							task={task}
+							categories={categories}
 							onEditTitle={onEditTitle}
 							onEditDescription={onEditDescription}
+							onEditCategory={onEditCategory}
 							onEditDueDate={onEditDueDate}
 						/>
 					</div>
@@ -75,8 +82,10 @@ export function TaskEditPanel({
 						<TaskEditContent
 							key={task.id}
 							task={task}
+							categories={categories}
 							onEditTitle={onEditTitle}
 							onEditDescription={onEditDescription}
+							onEditCategory={onEditCategory}
 							onEditDueDate={onEditDueDate}
 						/>
 					</div>
@@ -100,8 +109,10 @@ export function TaskEditPanel({
 				<TaskEditContent
 					key={task.id}
 					task={task}
+					categories={categories}
 					onEditTitle={onEditTitle}
 					onEditDescription={onEditDescription}
+					onEditCategory={onEditCategory}
 					onEditDueDate={onEditDueDate}
 				/>
 			</CardContent>

@@ -8,15 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useScreenSize } from "@/hooks/use-mobile";
-import { TaskEditPanel } from "@/routes/(authenticated)/tasks/-components/task-edit-panel";
-import { TaskList } from "@/routes/(authenticated)/tasks/-components/task-list";
+import { TaskEditPanel } from "@/routes/(authenticated)/tasks/-tasks/components/task-edit-panel";
+import { TaskList } from "@/routes/(authenticated)/tasks/-tasks/components/task-list";
+import { useCreateTask } from "@/routes/(authenticated)/tasks/-tasks/functions";
 import {
 	getTasksQueryOptions,
-	useCreateTask,
 	useDeleteTask,
 	useEditTask,
-} from "@/routes/(authenticated)/tasks/-functions/tasks";
-import type { Task } from "@/routes/(authenticated)/tasks/-types/task";
+} from "./-tasks/queries";
+import type { Task } from "./-tasks/types";
 
 export const Route = createFileRoute("/(authenticated)/tasks/all")({
 	component: AllTasksPage,
@@ -90,6 +90,11 @@ function AllTasksPage() {
 
 	const handleTaskDelete = (taskId: string) => {
 		deleteTaskMutation.mutate({ taskId });
+	};
+
+	const handleTaskFlag = (taskId: string, isFlagged: boolean) => {
+		console.log(`Task ${taskId} flag toggled to: ${isFlagged}`);
+		// TODO: Implement backend logic for flagging tasks
 	};
 
 	const handleCloseEdit = () => {
@@ -169,6 +174,7 @@ function AllTasksPage() {
 										onTaskSelect={handleTaskSelect}
 										onTaskComplete={handleEditCompleted}
 										onTaskDelete={handleTaskDelete}
+										onTaskFlag={handleTaskFlag}
 										selectedTaskId={selectedTask?.id}
 									/>
 								)}

@@ -34,7 +34,9 @@ export const task = pgTable(
 			.notNull(),
 		title: text("title").notNull(),
 		description: text("description"),
-		category: text("category").default("general").notNull(),
+		categoryId: uuid("category_id").references(() => category.id, {
+			onDelete: "set null",
+		}),
 		isFlagged: boolean("is_flagged").default(false).notNull(),
 		dueDate: date("due_date", { mode: "date" }),
 		completedAt: timestamp("completed_at", { withTimezone: true }),
@@ -51,3 +53,19 @@ export const task = pgTable(
 	},
 	(t) => [unique("task_user_order_idx").on(t.userId, t.orderIndex)],
 );
+
+export const category = pgTable("category", {
+	id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+	userId: uuid("user_id")
+		.references(() => user.id, { onDelete: "cascade" })
+		.notNull(),
+	name: text("name").notNull(),
+	color: text("color").notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true })
+		.defaultNow()
+		.notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true })
+		.defaultNow()
+		.$onUpdate(() => new Date())
+		.notNull(),
+});

@@ -1,5 +1,6 @@
 import { CalendarIcon } from "lucide-react";
 import { useId } from "react";
+import { EditableDropdownMenu } from "@/components/editable-dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
@@ -11,19 +12,24 @@ import {
 } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import type { Task } from "@/routes/(authenticated)/tasks/-types/task";
+import type { Category } from "@/routes/(authenticated)/tasks/-categories/types";
+import type { Task } from "@/routes/(authenticated)/tasks/-tasks/types";
 
 interface TaskEditContentProps {
 	task: Task;
+	categories: Category[];
 	onEditTitle?: (taskId: string, title: string) => void;
 	onEditDescription?: (taskId: string, description: string) => void;
+	onEditCategory?: (taskId: string, category: Category | null) => void;
 	onEditDueDate?: (taskId: string, date: Date | undefined) => void;
 }
 
 export function TaskEditContent({
 	task,
+	categories,
 	onEditTitle,
 	onEditDescription,
+	onEditCategory,
 	onEditDueDate,
 }: TaskEditContentProps) {
 	const titleId = useId();
@@ -40,6 +46,10 @@ export function TaskEditContent({
 		e: React.ChangeEvent<HTMLTextAreaElement>,
 	) => {
 		onEditDescription?.(task.id, e.target.value);
+	};
+
+	const handleCategoryChange = (category: Category | null) => {
+		onEditCategory?.(task.id, category);
 	};
 
 	const handleDueDateChange = (date: Date | undefined) => {
@@ -72,35 +82,50 @@ export function TaskEditContent({
 				/>
 			</div>
 
-			{/* Due Date */}
-			<div className="space-y-2">
-				<Label>Due Date</Label>
-				<Popover>
-					<PopoverTrigger asChild>
-						<Button
-							variant="outline"
-							className={cn(
-								"w-full justify-start text-left font-normal",
-								!task.dueDate && "text-muted-foreground",
-							)}
-						>
-							<CalendarIcon className="mr-2 h-4 w-4" />
-							{task.dueDate ? (
-								task.dueDate.toLocaleDateString()
-							) : (
-								<span>Pick a date</span>
-							)}
-						</Button>
-					</PopoverTrigger>
-					<PopoverContent className="w-auto p-0" align="start">
-						<Calendar
-							mode="single"
-							selected={task.dueDate || undefined}
-							onSelect={handleDueDateChange}
-							autoFocus
-						/>
-					</PopoverContent>
-				</Popover>
+			{/* Metadata Row: Category & Due Date */}
+			<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				{/* Category Selector */}
+				<div className="space-y-2 flex flex-col">
+					<Label>Category</Label>
+					<EditableDropdownMenu
+						items={categories}
+						selectedItem={task.category || null}
+						onSelectItem={handleCategoryChange}
+						placeholder="Select Category"
+						allItemsLabel="No Category"
+					/>
+				</div>
+
+				{/* Due Date */}
+				<div className="space-y-2 flex flex-col">
+					<Label>Due Date</Label>
+					<Popover>
+						<PopoverTrigger asChild>
+							<Button
+								variant="outline"
+								className={cn(
+									"w-full justify-start text-left font-normal",
+									!task.dueDate && "text-muted-foreground",
+								)}
+							>
+								<CalendarIcon className="mr-2 h-4 w-4" />
+								{task.dueDate ? (
+									task.dueDate.toLocaleDateString()
+								) : (
+									<span>Pick a date</span>
+								)}
+							</Button>
+						</PopoverTrigger>
+						<PopoverContent className="w-auto p-0" align="start">
+							<Calendar
+								mode="single"
+								selected={task.dueDate || undefined}
+								onSelect={handleDueDateChange}
+								autoFocus
+							/>
+						</PopoverContent>
+					</Popover>
+				</div>
 			</div>
 		</div>
 	);

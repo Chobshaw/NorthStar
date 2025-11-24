@@ -1,162 +1,132 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-	AlertCircle,
-	CheckCircle2,
-	ChevronDown,
-	Clock,
-	Flag,
-	List,
-	MoreVertical,
-	Percent,
-	Plus,
-} from "lucide-react";
-import { useCallback, useState } from "react";
+import { Flag, List, MoreVertical, Plus } from "lucide-react";
+import { useState } from "react";
 import { z } from "zod";
+import { EditableDropdownMenu } from "@/components/editable-dropdown-menu";
 import { ModuleHeader } from "@/components/module-header";
-import { StatsCard } from "@/components/stats-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
-	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { useScreenSize } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import { TaskEditPanel } from "@/routes/(authenticated)/tasks/-components/task-edit-panel";
-import { TaskList } from "@/routes/(authenticated)/tasks/-components/task-list";
+import {
+	getCategoriesQueryOptions,
+	useCreateCategory,
+} from "@/routes/(authenticated)/tasks/-categories/functions";
+import type { Category } from "@/routes/(authenticated)/tasks/-categories/types";
+import { AddItemInput } from "@/routes/(authenticated)/tasks/-common/components/add-item-input";
+import { StatsCardGrid } from "@/routes/(authenticated)/tasks/-common/components/stats-card-grid";
+import { ViewSelector } from "@/routes/(authenticated)/tasks/-common/components/view-selector";
+import { TaskEditPanel } from "@/routes/(authenticated)/tasks/-tasks/components/task-edit-panel";
+import { TaskList } from "@/routes/(authenticated)/tasks/-tasks/components/task-list";
+import { useTasksHandlers } from "@/routes/(authenticated)/tasks/-tasks/hooks";
 import {
 	getTasksQueryOptions,
 	useCreateTask,
 	useDeleteTask,
 	useEditTask,
-} from "@/routes/(authenticated)/tasks/-functions/tasks";
-import type { Task } from "@/routes/(authenticated)/tasks/-types/task";
+} from "@/routes/(authenticated)/tasks/-tasks/queries";
+import type { Task } from "@/routes/(authenticated)/tasks/-tasks/types";
+
+const CategorySchema = z.object({
+	id: z.uuid(),
+	name: z.string(),
+	color: z.string(),
+});
 
 const TasksSearchSchema = z.object({
 	view: z.enum(["today", "all"]).optional().default("all"),
-	category: z.string().optional(),
+	category: CategorySchema.optional(),
 	flagged: z.boolean().optional(),
 });
 
 export const Route = createFileRoute("/(authenticated)/tasks/tasks")({
 	component: UnifiedTasksPage,
 	validateSearch: TasksSearchSchema,
-	loader: async ({ context }) => {
-		await context.queryClient.ensureQueryData(getTasksQueryOptions());
+	loaderDeps: ({ search: { view, category, flagged } }) => ({
+		view,
+		category,
+		flagged,
+	}),
+	loader: async ({ context, deps: { view, category, flagged } }) => {
+		await context.queryClient.ensureQueryData(
+			getTasksQueryOptions({
+				categoryId: category?.id,
+				isFlagged: flagged,
+				isDueToday: view === "today",
+			}),
+		);
+		await context.queryClient.ensureQueryData(getCategoriesQueryOptions());
 	},
 });
 
 function UnifiedTasksPage() {
 	const navigate = useNavigate({ from: Route.fullPath });
 	const search = Route.useSearch();
-	const getTasksQuery = useSuspenseQuery(getTasksQueryOptions());
+	const getTasksQuery = useSuspenseQuery(
+		getTasksQueryOptions({
+			categoryId: search.category?.id,
+			isFlagged: search.flagged,
+			isDueToday: search.view === "today",
+		}),
+	);
 	const tasks = getTasksQuery.data;
-	const createTaskMutation = useCreateTask();
+	const createTaskMutation = useCreateTask({
+		category: search.category ?? null,
+	});
 	const editTaskMutation = useEditTask();
 	const deleteTaskMutation = useDeleteTask();
+
+	const getCategoriesQuery = useSuspenseQuery(getCategoriesQueryOptions());
+	const categories = getCategoriesQuery.data;
+	const selectedCategory =
+		categories.find((cat) => cat.id === search.category?.id) ?? null;
+	const createCategoryMutation = useCreateCategory();
+
 	const { isMobile, isTablet } = useScreenSize();
 
 	const [newTask, setNewTask] = useState("");
 	const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
-	const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
 
-	// Get live task data from query cache
+	const {
+		handleCreateTask: handleCreateTaskBase,
+		handleTaskSelect: handleTaskSelectBase,
+		handleEditTitle,
+		handleEditDescription,
+		handleEditCategory,
+		handleEditCompleted,
+		handleEditFlagged,
+		handleEditDueDate,
+		handleTaskDelete,
+		handleTaskReorder,
+		handleCloseEdit: handleCloseEditBase,
+	} = useTasksHandlers({
+		createTaskMutation,
+		editTaskMutation,
+		deleteTaskMutation,
+	});
+
 	const selectedTask = selectedTaskId
 		? (tasks.find((task) => task.id === selectedTaskId) ?? null)
 		: null;
 
-	// Calculate placeholder stats
-	const stats = {
-		all: {
-			active: getTasksQuery.data.filter((t) => !t.isCompleted).length,
-			overdue: getTasksQuery.data.filter((t) => {
-				if (!t.dueDate || t.isCompleted) return false;
-				const today = new Date();
-				today.setHours(0, 0, 0, 0);
-				return new Date(t.dueDate).getTime() < today.getTime();
-			}).length,
-			// Placeholder for weekly completion rate
-			weeklyCompletionRate: 73,
-		},
-		today: {
-			// TODO: Calculate from filtered results when backend filtering is implemented
-			completed: 3,
-			total: 8,
-			remaining: 5,
-		},
-		category: {
-			// TODO: Calculate from filtered results when backend filtering is implemented
-			total: 15,
-			dueToday: 3,
-			overdue: 2,
-		},
-	};
-
 	const handleCreateTask = () => {
-		if (newTask.trim().length < 2) return;
-		createTaskMutation.mutate({ title: newTask.trim(), description: null });
+		handleCreateTaskBase(newTask);
 		setNewTask("");
 	};
 
-	const handleKeyDown = (e: React.KeyboardEvent) => {
-		if (e.key === "Enter") {
-			handleCreateTask();
-		}
+	const handleTaskSelect = (task: Task) => {
+		handleTaskSelectBase(task, setSelectedTaskId);
 	};
-
-	const handleTaskSelect = useCallback((task: Task) => {
-		setSelectedTaskId(task.id);
-	}, []);
-
-	const handleEditTitle = (taskId: string, title: string) => {
-		editTaskMutation.mutate({
-			taskId: taskId,
-			editType: "title",
-			newValue: title,
-		});
-	};
-
-	const handleEditDescription = (taskId: string, description: string) => {
-		editTaskMutation.mutate({
-			taskId: taskId,
-			editType: "description",
-			newValue: description || null,
-		});
-	};
-
-	const handleEditCompleted = useCallback(
-		(taskId: string, isCompleted: boolean) => {
-			editTaskMutation.mutate({
-				taskId: taskId,
-				editType: "is_completed",
-				newValue: isCompleted,
-			});
-		},
-		[editTaskMutation],
-	);
-
-	const handleEditDueDate = (taskId: string, dueDate: Date | undefined) => {
-		editTaskMutation.mutate({
-			taskId: taskId,
-			editType: "due_date",
-			newValue: dueDate || null,
-		});
-	};
-
-	const handleTaskDelete = useCallback(
-		(taskId: string) => {
-			deleteTaskMutation.mutate({ taskId });
-		},
-		[deleteTaskMutation],
-	);
 
 	const handleCloseEdit = () => {
-		setSelectedTaskId(null);
+		handleCloseEditBase(setSelectedTaskId);
 	};
 
 	const handleViewChange = (view: "today" | "all") => {
@@ -165,11 +135,10 @@ function UnifiedTasksPage() {
 		});
 	};
 
-	const handleCategorySelect = (category: string | undefined) => {
+	const handleCategorySelect = (category: Category | null) => {
 		navigate({
-			search: { ...search, category },
+			search: { ...search, category: category ?? undefined },
 		});
-		setIsCategoryDropdownOpen(false);
 	};
 
 	const handleFlaggedToggle = () => {
@@ -178,111 +147,19 @@ function UnifiedTasksPage() {
 		});
 	};
 
-	const handleCreateCategory = () => {
-		console.log("TODO: Open category creation modal");
-		setIsCategoryDropdownOpen(false);
+	const handleCreateCategory = (name: string) => {
+		createCategoryMutation.mutate({
+			name,
+			color: "blue",
+		});
 	};
 
-	const handleTaskReorder = useCallback(
-		(reorderedTasks: Task[], newIndex: number) => {
-			const taskAbovePosition =
-				newIndex > 0
-					? reorderedTasks[newIndex - 1].orderIndex
-					: Date.now() / 1000;
-			const taskBelowPosition =
-				newIndex < reorderedTasks.length - 1
-					? reorderedTasks[newIndex + 1].orderIndex
-					: -Date.now() / 1000;
-			const newOrderIndex = (taskAbovePosition + taskBelowPosition) / 2;
-			editTaskMutation.mutate({
-				taskId: reorderedTasks[newIndex].id,
-				editType: "order_index",
-				newValue: newOrderIndex,
-			});
-		},
-		[editTaskMutation],
-	);
-
-	// Get current view title
 	const getViewTitle = () => {
 		if (search.category) {
-			return search.category; // Will use actual category name when implemented
+			return search.category.name;
 		}
 		return search.view === "today" ? "Today" : "All Tasks";
 	};
-
-	// Get stats cards based on current view
-	const getStatsCards = () => {
-		if (search.view === "today") {
-			return [
-				<StatsCard
-					key="completed"
-					icon={CheckCircle2}
-					value={`${stats.today.completed}/${stats.today.total}`}
-					label="Completed Today"
-					themeColor="green"
-				/>,
-				<StatsCard
-					key="remaining"
-					icon={Clock}
-					value={stats.today.remaining}
-					label="Remaining"
-					themeColor="orange"
-				/>,
-			];
-		}
-		if (search.category) {
-			return [
-				<StatsCard
-					key="total"
-					icon={List}
-					value={stats.category.total}
-					label={`${search.category} Tasks`}
-					themeColor="green"
-				/>,
-				<StatsCard
-					key="due-today"
-					icon={Clock}
-					value={stats.category.dueToday}
-					label="Due Today"
-					themeColor="orange"
-				/>,
-				<StatsCard
-					key="overdue"
-					icon={AlertCircle}
-					value={stats.category.overdue}
-					label="Overdue"
-					themeColor="red"
-				/>,
-			];
-		}
-		return [
-			<StatsCard
-				key="active"
-				icon={List}
-				value={stats.all.active}
-				label="Active Tasks"
-				themeColor="green"
-			/>,
-			<StatsCard
-				key="overdue"
-				icon={AlertCircle}
-				value={stats.all.overdue}
-				label="Overdue"
-				themeColor="red"
-			/>,
-			<StatsCard
-				key="completion"
-				icon={Percent}
-				value={`${stats.all.weeklyCompletionRate}%`}
-				label="Weekly Completion"
-				themeColor="blue"
-			/>,
-		];
-	};
-
-	// Placeholder categories for demo
-	const mockCategories = ["Work", "Personal", "Health", "Finance"];
 
 	return (
 		<div className="p-6">
@@ -301,66 +178,28 @@ function UnifiedTasksPage() {
 				<div className="mb-6 flex flex-wrap items-center gap-3">
 					{/* View Pills */}
 					<div className="flex items-center gap-2">
-						<Button
-							variant={search.view === "today" ? "default" : "outline"}
-							size="sm"
-							onClick={() => handleViewChange("today")}
-							className={cn(
-								search.view === "today" && "bg-green-500 hover:bg-green-600",
-							)}
-						>
-							Today
-						</Button>
-						<Button
-							variant={search.view === "all" ? "default" : "outline"}
-							size="sm"
-							onClick={() => handleViewChange("all")}
-							className={cn(
-								search.view === "all" && "bg-green-500 hover:bg-green-600",
-							)}
-						>
-							All
-						</Button>
+						<ViewSelector
+							views={[
+								{ value: "today", label: "Today" },
+								{ value: "all", label: "All" },
+							]}
+							currentView={search.view}
+							onViewChange={handleViewChange}
+							themeColor="green"
+						/>
 
 						{/* Category Dropdown */}
-						<DropdownMenu
-							open={isCategoryDropdownOpen}
-							onOpenChange={setIsCategoryDropdownOpen}
-						>
-							<DropdownMenuTrigger asChild>
-								<Button
-									variant={search.category ? "default" : "outline"}
-									size="sm"
-									className={cn(
-										search.category && "bg-green-500 hover:bg-green-600",
-									)}
-								>
-									{search.category || "By Category"}
-									<ChevronDown className="ml-1 h-4 w-4" />
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="start">
-								<DropdownMenuItem
-									onSelect={() => handleCategorySelect(undefined)}
-								>
-									All Categories
-								</DropdownMenuItem>
-								<DropdownMenuSeparator />
-								{mockCategories.map((category) => (
-									<DropdownMenuItem
-										key={category}
-										onSelect={() => handleCategorySelect(category)}
-									>
-										{category}
-									</DropdownMenuItem>
-								))}
-								<DropdownMenuSeparator />
-								<DropdownMenuItem onSelect={handleCreateCategory}>
-									<Plus className="mr-2 h-4 w-4" />
-									Create Category
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
+						<EditableDropdownMenu
+							items={categories}
+							selectedItem={selectedCategory}
+							onSelectItem={handleCategorySelect}
+							placeholder="By Category"
+							activeClassName="bg-green-500 hover:bg-green-600"
+							onCreateItem={handleCreateCategory}
+							allItemsLabel="All Categories"
+							createItemLabel="Create Category"
+							createPlaceholder="Category name..."
+						/>
 					</div>
 
 					{/* Quick Filters */}
@@ -391,9 +230,11 @@ function UnifiedTasksPage() {
 				</div>
 
 				{/* Context-aware Stats Cards */}
-				<div className="mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-					{getStatsCards()}
-				</div>
+				<StatsCardGrid
+					tasks={tasks}
+					view={search.view}
+					category={search.category?.name}
+				/>
 
 				{/* Two Column Layout: Tasks List + Edit Panel */}
 				<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -415,26 +256,17 @@ function UnifiedTasksPage() {
 							</CardHeader>
 							<CardContent className="pt-6">
 								{/* Add Task Input */}
-								<div className="flex gap-2 mb-6 p-4 bg-slate-50 rounded-lg border-2 border-dashed border-slate-200">
-									<Input
-										type="text"
+								<div className="mb-6">
+									<AddItemInput
 										placeholder="Add a new task..."
-										className="flex-1 bg-white"
 										value={newTask}
-										onChange={(e) => setNewTask(e.target.value)}
-										onKeyDown={handleKeyDown}
-										disabled={createTaskMutation.isPending}
+										onChange={setNewTask}
+										onSubmit={handleCreateTask}
+										submitLabel="Add"
+										isLoading={createTaskMutation.isPending}
+										minLength={2}
+										themeColor="green"
 									/>
-									<Button
-										className="bg-green-500 hover:bg-green-600"
-										onClick={handleCreateTask}
-										disabled={
-											createTaskMutation.isPending || newTask.trim().length < 2
-										}
-									>
-										<Plus className="w-4 h-4 mr-2" />
-										Add
-									</Button>
 								</div>
 
 								{/* Task List or Empty State */}
@@ -451,6 +283,7 @@ function UnifiedTasksPage() {
 										tasks={tasks}
 										onTaskSelect={handleTaskSelect}
 										onTaskComplete={handleEditCompleted}
+										onTaskFlag={handleEditFlagged}
 										onTaskDelete={handleTaskDelete}
 										onTaskReorder={handleTaskReorder}
 										selectedTaskId={selectedTask?.id}
@@ -464,9 +297,11 @@ function UnifiedTasksPage() {
 					<div className="hidden lg:block">
 						<TaskEditPanel
 							task={selectedTask}
+							categories={categories}
 							onClose={handleCloseEdit}
 							onEditTitle={handleEditTitle}
 							onEditDescription={handleEditDescription}
+							onEditCategory={handleEditCategory}
 							onEditDueDate={handleEditDueDate}
 							isMobile={false}
 							isTablet={false}
@@ -478,9 +313,11 @@ function UnifiedTasksPage() {
 				{(isMobile || isTablet) && selectedTask && (
 					<TaskEditPanel
 						task={selectedTask}
+						categories={categories}
 						onClose={handleCloseEdit}
 						onEditTitle={handleEditTitle}
 						onEditDescription={handleEditDescription}
+						onEditCategory={handleEditCategory}
 						onEditDueDate={handleEditDueDate}
 						isMobile={isMobile}
 						isTablet={isTablet}

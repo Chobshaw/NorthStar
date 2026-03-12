@@ -1,12 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+	Award,
+	BarChart3,
+	Calendar,
+	Flame,
+	Target,
+	TrendingUp,
+} from "lucide-react";
 import { ModuleHeader } from "@/components/module-header";
 import { StatsCard } from "@/components/stats-card";
-import { BarChart3, TrendingUp, Calendar, Target, Award, Flame } from "lucide-react";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 
-export const Route = createFileRoute("/(authenticated)/habits/analytics")(({
+export const Route = createFileRoute("/(authenticated)/habits/analytics")({
 	component: HabitsAnalyticsPage,
-}));
+});
 
 function HabitsAnalyticsPage() {
 	return (
@@ -85,8 +98,12 @@ function HabitsAnalyticsPage() {
 						<CardContent>
 							<div className="text-center py-12 text-slate-500">
 								<Target className="w-16 h-16 mx-auto mb-4 text-slate-300" />
-								<p className="text-sm">Habit breakdown chart will appear here</p>
-								<p className="text-xs mt-1">Identify your strongest and weakest habits</p>
+								<p className="text-sm">
+									Habit breakdown chart will appear here
+								</p>
+								<p className="text-xs mt-1">
+									Identify your strongest and weakest habits
+								</p>
 							</div>
 							{/* Future: Habit breakdown chart */}
 							{/* <HabitBreakdownChart data={habitData} /> */}
@@ -104,7 +121,9 @@ function HabitsAnalyticsPage() {
 							<div className="text-center py-12 text-slate-500">
 								<Flame className="w-16 h-16 mx-auto mb-4 text-slate-300" />
 								<p className="text-sm">Streak analysis will appear here</p>
-								<p className="text-xs mt-1">See your habit momentum over time</p>
+								<p className="text-xs mt-1">
+									See your habit momentum over time
+								</p>
 							</div>
 							{/* Future: Streak analysis chart */}
 							{/* <StreakAnalysisChart data={streakData} /> */}
@@ -131,5 +150,5 @@ function HabitsAnalyticsPage() {
 				</div>
 			</div>
 		</div>
-	)
+	);
 }

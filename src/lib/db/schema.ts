@@ -38,6 +38,7 @@ export const task = pgTable(
 			onDelete: "set null",
 		}),
 		isFlagged: boolean("is_flagged").default(false).notNull(),
+		isFocus: boolean("is_focus").default(false).notNull(),
 		dueDate: date("due_date", { mode: "date" }),
 		completedAt: timestamp("completed_at", { withTimezone: true }),
 		orderIndex: doublePrecision("order_index")

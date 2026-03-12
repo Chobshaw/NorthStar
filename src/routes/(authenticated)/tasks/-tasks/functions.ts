@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, isNull, lte, or } from "drizzle-orm";
 import { z } from "zod";
 import { getUserId } from "@/functions/users";
 import { getDatabase } from "@/lib/db";
@@ -7,8 +7,10 @@ import { category, task } from "@/lib/db/schema";
 
 const GetTasksSchema = z.object({
 	categoryId: z.uuid().optional(),
+	isCompleted: z.boolean().optional(),
 	isFlagged: z.boolean().optional(),
-	isDueToday: z.boolean().optional(),
+	isInToday: z.boolean().optional(),
+	isInBacklog: z.boolean().optional(),
 });
 
 export const getTasks = createServerFn({ method: "GET" })
@@ -38,11 +40,25 @@ export const getTasks = createServerFn({ method: "GET" })
 				and(
 					eq(task.userId, userId),
 					data.categoryId ? eq(task.categoryId, data.categoryId) : undefined,
+					data.isCompleted !== undefined
+						? data.isCompleted
+							? isNotNull(task.completedAt)
+							: isNull(task.completedAt)
+						: undefined,
 					data.isFlagged !== undefined
 						? eq(task.isFlagged, data.isFlagged)
 						: undefined,
-					data.isDueToday
-						? and(isNotNull(task.dueDate), eq(task.dueDate, new Date()))
+					data.isInToday
+						? or(
+								task.isFocus,
+								and(isNotNull(task.dueDate), lte(task.dueDate, new Date())),
+							)
+						: undefined,
+					data.isInBacklog
+						? and(
+								eq(task.isFocus, false),
+								or(isNull(task.dueDate), gt(task.dueDate, new Date())),
+							)
 						: undefined,
 				),
 			)
@@ -98,6 +114,12 @@ export const EditTaskIsFlaggedSchema = z.object({
 	newValue: z.boolean(),
 });
 
+export const EditTaskIsFocusSchema = z.object({
+	taskId: z.uuid(),
+	editType: z.literal("is_focus"),
+	newValue: z.boolean(),
+});
+
 export const EditTaskDueDateSchema = z.object({
 	taskId: z.uuid(),
 	editType: z.literal("due_date"),
@@ -116,6 +138,7 @@ export const EditTaskRequestSchema = z.discriminatedUnion("editType", [
 	EditTaskDescriptionSchema,
 	EditTaskCategorySchema,
 	EditTaskIsFlaggedSchema,
+	EditTaskIsFocusSchema,
 	EditTaskDueDateSchema,
 	EditTaskOrderSchema,
 ]);
@@ -163,6 +186,14 @@ export const editTask = createServerFn({ method: "POST" })
 					.update(task)
 					.set({
 						isFlagged: data.newValue,
+					})
+					.where(and(eq(task.id, data.taskId), eq(task.userId, userId)));
+				break;
+			case "is_focus":
+				await db
+					.update(task)
+					.set({
+						isFocus: data.newValue,
 					})
 					.where(and(eq(task.id, data.taskId), eq(task.userId, userId)));
 				break;

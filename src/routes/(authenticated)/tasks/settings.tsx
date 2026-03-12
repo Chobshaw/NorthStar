@@ -235,5 +235,5 @@ function TaskSettingsPage() {
 				</div>
 			</div>
 		</div>
-	)
+	);
 }

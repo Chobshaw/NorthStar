@@ -1,12 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import {
-	Calendar,
-	CheckCircle,
-	FolderOpen,
-	List,
-	Settings,
-} from "lucide-react";
+import { Calendar, CheckCircle, FolderOpen, Settings } from "lucide-react";
 import { ModuleLayout, type NavigationItem } from "@/components/module-layout";
 
 const navigationItems: NavigationItem[] = [
@@ -14,11 +8,6 @@ const navigationItems: NavigationItem[] = [
 		title: "Tasks",
 		href: "/tasks/tasks",
 		icon: CheckCircle,
-	},
-	{
-		title: "All Tasks (Old)",
-		href: "/tasks/all",
-		icon: List,
 	},
 	{
 		title: "Today (Old)",

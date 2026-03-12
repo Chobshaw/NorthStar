@@ -30,10 +30,7 @@ function AllHabitsPage() {
 				/>
 
 				{/* Search and Filter Bar */}
-				<SearchFilterBar
-					placeholder="Search habits..."
-					themeColor="blue"
-				/>
+				<SearchFilterBar placeholder="Search habits..." themeColor="blue" />
 
 				{/* Habits Content Placeholder */}
 				<Card>
@@ -64,5 +61,5 @@ function AllHabitsPage() {
 				</Card>
 			</div>
 		</div>
-	)
+	);
 }

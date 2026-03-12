@@ -1,21 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import {
+	Calendar,
+	CheckCircle2,
+	Clock,
+	Flame,
+	Plus,
+	Target,
+} from "lucide-react";
 import { ModuleHeader } from "@/components/module-header";
 import { StatsCard } from "@/components/stats-card";
-import { Calendar, Clock, Plus, CheckCircle2, Target, Flame } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 
-export const Route = createFileRoute("/(authenticated)/habits/today")(({
+export const Route = createFileRoute("/(authenticated)/habits/today")({
 	component: TodayHabitsPage,
-}));
+});
 
 function TodayHabitsPage() {
-	const today = new Date().toLocaleDateString('en-US', { 
-		weekday: 'long', 
-		year: 'numeric', 
-		month: 'long', 
-		day: 'numeric' 
-	})
+	const today = new Date().toLocaleDateString("en-US", {
+		weekday: "long",
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+	});
 
 	return (
 		<div className="p-6">
@@ -72,7 +85,9 @@ function TodayHabitsPage() {
 						<div className="text-center py-8 text-slate-500">
 							<Calendar className="w-12 h-12 mx-auto mb-3 text-blue-300" />
 							<p className="text-sm">No habits scheduled for today</p>
-							<p className="text-xs mt-1">Add some habits to start building consistency.</p>
+							<p className="text-xs mt-1">
+								Add some habits to start building consistency.
+							</p>
 						</div>
 						{/* Future: Today's habits will be rendered here */}
 						{/* <TodayHabitsList habits={todayHabits} onComplete={handleComplete} /> */}
@@ -94,7 +109,9 @@ function TodayHabitsPage() {
 						<div className="text-center py-8 text-slate-500">
 							<Flame className="w-12 h-12 mx-auto mb-3 text-orange-300" />
 							<p className="text-sm">No active streaks</p>
-							<p className="text-xs mt-1">Complete habits consistently to start building streaks.</p>
+							<p className="text-xs mt-1">
+								Complete habits consistently to start building streaks.
+							</p>
 						</div>
 						{/* Future: Active streaks will be rendered here */}
 						{/* <HabitStreaksList streaks={activeStreaks} /> */}
@@ -102,5 +119,5 @@ function TodayHabitsPage() {
 				</Card>
 			</div>
 		</div>
-	)
+	);
 }

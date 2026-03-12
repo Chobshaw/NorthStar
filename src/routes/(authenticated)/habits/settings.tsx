@@ -262,5 +262,5 @@ function HabitsSettingsPage() {
 				</div>
 			</div>
 		</div>
-	)
+	);
 }

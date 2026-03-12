@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Flag, List, MoreVertical, Plus } from "lucide-react";
+import { Flag, List, MoreVertical, Plus, Sun } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { EditableDropdownMenu } from "@/components/editable-dropdown-menu";
@@ -33,6 +33,7 @@ import {
 	useEditTask,
 } from "@/routes/(authenticated)/tasks/-tasks/queries";
 import type { Task } from "@/routes/(authenticated)/tasks/-tasks/types";
+import { TaskPlannerSheet } from "./-tasks/components/task-planner-sheet";
 
 const CategorySchema = z.object({
 	id: z.uuid(),
@@ -55,14 +56,24 @@ export const Route = createFileRoute("/(authenticated)/tasks/tasks")({
 		flagged,
 	}),
 	loader: async ({ context, deps: { view, category, flagged } }) => {
-		await context.queryClient.ensureQueryData(
-			getTasksQueryOptions({
-				categoryId: category?.id,
-				isFlagged: flagged,
-				isDueToday: view === "today",
-			}),
-		);
-		await context.queryClient.ensureQueryData(getCategoriesQueryOptions());
+		Promise.all([
+			context.queryClient.ensureQueryData(
+				getTasksQueryOptions({
+					categoryId: category?.id,
+					isFlagged: flagged,
+					isInToday: view === "today",
+				}),
+			),
+			context.queryClient.ensureQueryData(
+				getTasksQueryOptions({
+					categoryId: category?.id,
+					isCompleted: false,
+					isFlagged: flagged,
+					isInBacklog: true,
+				}),
+			),
+			context.queryClient.ensureQueryData(getCategoriesQueryOptions()),
+		]);
 	},
 });
 
@@ -73,10 +84,18 @@ function UnifiedTasksPage() {
 		getTasksQueryOptions({
 			categoryId: search.category?.id,
 			isFlagged: search.flagged,
-			isDueToday: search.view === "today",
+			isInToday: search.view === "today",
 		}),
 	);
 	const tasks = getTasksQuery.data;
+	const getBacklogTasksQuery = useSuspenseQuery(
+		getTasksQueryOptions({
+			categoryId: search.category?.id,
+			isFlagged: search.flagged,
+			isInBacklog: true,
+		}),
+	);
+	const backlogTasks = getBacklogTasksQuery.data;
 	const createTaskMutation = useCreateTask({
 		category: search.category ?? null,
 	});
@@ -93,6 +112,7 @@ function UnifiedTasksPage() {
 
 	const [newTask, setNewTask] = useState("");
 	const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+	const [isPlannerOpen, setIsPlannerOpen] = useState(false);
 
 	const {
 		handleCreateTask: handleCreateTaskBase,
@@ -102,6 +122,7 @@ function UnifiedTasksPage() {
 		handleEditCategory,
 		handleEditCompleted,
 		handleEditFlagged,
+		handleEditFocus,
 		handleEditDueDate,
 		handleTaskDelete,
 		handleTaskReorder,
@@ -159,6 +180,10 @@ function UnifiedTasksPage() {
 			return search.category.name;
 		}
 		return search.view === "today" ? "Today" : "All Tasks";
+	};
+
+	const handleAddToToday = (taskId: string) => {
+		handleEditFocus(taskId, true);
 	};
 
 	return (
@@ -243,7 +268,22 @@ function UnifiedTasksPage() {
 						<Card className="border-slate-200 shadow-sm">
 							<CardHeader className="border-b border-slate-100 bg-slate-50/50">
 								<div className="flex items-center justify-between">
-									<CardTitle className="text-xl">{getViewTitle()}</CardTitle>
+									<div className="flex items-center gap-4">
+										<CardTitle className="text-xl">{getViewTitle()}</CardTitle>
+
+										{/* Show Plan Button ONLY on Today View */}
+										{search.view === "today" && (
+											<Button
+												variant="outline"
+												size="sm"
+												className="h-7 text-xs bg-white text-orange-600 border-orange-200 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-300 transition-colors"
+												onClick={() => setIsPlannerOpen(true)}
+											>
+												<Sun className="mr-1.5 h-3.5 w-3.5" />
+												Plan my day
+											</Button>
+										)}
+									</div>
 									<span className="text-sm text-slate-500">
 										{tasks.reduce(
 											(acc, task) => acc + (task.isCompleted ? 1 : 0),
@@ -323,6 +363,13 @@ function UnifiedTasksPage() {
 						isTablet={isTablet}
 					/>
 				)}
+
+				<TaskPlannerSheet
+					isOpen={isPlannerOpen}
+					onClose={() => setIsPlannerOpen(false)}
+					backlogTasks={backlogTasks}
+					onToggleFocus={handleAddToToday}
+				/>
 			</div>
 		</div>
 	);

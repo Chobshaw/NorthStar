@@ -24,7 +24,6 @@ import { Route as authenticatedTasksTodayRouteImport } from './routes/(authentic
 import { Route as authenticatedTasksTasksRouteImport } from './routes/(authenticated)/tasks/tasks'
 import { Route as authenticatedTasksSettingsRouteImport } from './routes/(authenticated)/tasks/settings'
 import { Route as authenticatedTasksCategoriesRouteImport } from './routes/(authenticated)/tasks/categories'
-import { Route as authenticatedTasksAllRouteImport } from './routes/(authenticated)/tasks/all'
 import { Route as authenticatedHabitsTodayRouteImport } from './routes/(authenticated)/habits/today'
 import { Route as authenticatedHabitsSettingsRouteImport } from './routes/(authenticated)/habits/settings'
 import { Route as authenticatedHabitsCategoriesRouteImport } from './routes/(authenticated)/habits/categories'
@@ -112,11 +111,6 @@ const authenticatedTasksCategoriesRoute =
     path: '/categories',
     getParentRoute: () => authenticatedTasksRouteRoute,
   } as any)
-const authenticatedTasksAllRoute = authenticatedTasksAllRouteImport.update({
-  id: '/all',
-  path: '/all',
-  getParentRoute: () => authenticatedTasksRouteRoute,
-} as any)
 const authenticatedHabitsTodayRoute =
   authenticatedHabitsTodayRouteImport.update({
     id: '/today',
@@ -157,7 +151,6 @@ export interface FileRoutesByFullPath {
   '/habits/categories': typeof authenticatedHabitsCategoriesRoute
   '/habits/settings': typeof authenticatedHabitsSettingsRoute
   '/habits/today': typeof authenticatedHabitsTodayRoute
-  '/tasks/all': typeof authenticatedTasksAllRoute
   '/tasks/categories': typeof authenticatedTasksCategoriesRoute
   '/tasks/settings': typeof authenticatedTasksSettingsRoute
   '/tasks/tasks': typeof authenticatedTasksTasksRoute
@@ -177,7 +170,6 @@ export interface FileRoutesByTo {
   '/habits/categories': typeof authenticatedHabitsCategoriesRoute
   '/habits/settings': typeof authenticatedHabitsSettingsRoute
   '/habits/today': typeof authenticatedHabitsTodayRoute
-  '/tasks/all': typeof authenticatedTasksAllRoute
   '/tasks/categories': typeof authenticatedTasksCategoriesRoute
   '/tasks/settings': typeof authenticatedTasksSettingsRoute
   '/tasks/tasks': typeof authenticatedTasksTasksRoute
@@ -201,7 +193,6 @@ export interface FileRoutesById {
   '/(authenticated)/habits/categories': typeof authenticatedHabitsCategoriesRoute
   '/(authenticated)/habits/settings': typeof authenticatedHabitsSettingsRoute
   '/(authenticated)/habits/today': typeof authenticatedHabitsTodayRoute
-  '/(authenticated)/tasks/all': typeof authenticatedTasksAllRoute
   '/(authenticated)/tasks/categories': typeof authenticatedTasksCategoriesRoute
   '/(authenticated)/tasks/settings': typeof authenticatedTasksSettingsRoute
   '/(authenticated)/tasks/tasks': typeof authenticatedTasksTasksRoute
@@ -225,7 +216,6 @@ export interface FileRouteTypes {
     | '/habits/categories'
     | '/habits/settings'
     | '/habits/today'
-    | '/tasks/all'
     | '/tasks/categories'
     | '/tasks/settings'
     | '/tasks/tasks'
@@ -245,7 +235,6 @@ export interface FileRouteTypes {
     | '/habits/categories'
     | '/habits/settings'
     | '/habits/today'
-    | '/tasks/all'
     | '/tasks/categories'
     | '/tasks/settings'
     | '/tasks/tasks'
@@ -268,7 +257,6 @@ export interface FileRouteTypes {
     | '/(authenticated)/habits/categories'
     | '/(authenticated)/habits/settings'
     | '/(authenticated)/habits/today'
-    | '/(authenticated)/tasks/all'
     | '/(authenticated)/tasks/categories'
     | '/(authenticated)/tasks/settings'
     | '/(authenticated)/tasks/tasks'
@@ -394,13 +382,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authenticatedTasksCategoriesRouteImport
       parentRoute: typeof authenticatedTasksRouteRoute
     }
-    '/(authenticated)/tasks/all': {
-      id: '/(authenticated)/tasks/all'
-      path: '/all'
-      fullPath: '/tasks/all'
-      preLoaderRoute: typeof authenticatedTasksAllRouteImport
-      parentRoute: typeof authenticatedTasksRouteRoute
-    }
     '/(authenticated)/habits/today': {
       id: '/(authenticated)/habits/today'
       path: '/today'
@@ -464,7 +445,6 @@ const authenticatedHabitsRouteRouteWithChildren =
   )
 
 interface authenticatedTasksRouteRouteChildren {
-  authenticatedTasksAllRoute: typeof authenticatedTasksAllRoute
   authenticatedTasksCategoriesRoute: typeof authenticatedTasksCategoriesRoute
   authenticatedTasksSettingsRoute: typeof authenticatedTasksSettingsRoute
   authenticatedTasksTasksRoute: typeof authenticatedTasksTasksRoute
@@ -474,7 +454,6 @@ interface authenticatedTasksRouteRouteChildren {
 
 const authenticatedTasksRouteRouteChildren: authenticatedTasksRouteRouteChildren =
   {
-    authenticatedTasksAllRoute: authenticatedTasksAllRoute,
     authenticatedTasksCategoriesRoute: authenticatedTasksCategoriesRoute,
     authenticatedTasksSettingsRoute: authenticatedTasksSettingsRoute,
     authenticatedTasksTasksRoute: authenticatedTasksTasksRoute,

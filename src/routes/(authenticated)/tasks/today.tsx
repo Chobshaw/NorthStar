@@ -19,7 +19,7 @@ function TodayTasksPage() {
 		year: "numeric",
 		month: "long",
 		day: "numeric",
-	})
+	});
 
 	return (
 		<div className="p-6">
@@ -121,5 +121,5 @@ function TodayTasksPage() {
 				</Card>
 			</div>
 		</div>
-	)
+	);
 }

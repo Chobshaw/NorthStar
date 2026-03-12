@@ -89,6 +89,17 @@ export function useTasksHandlers({
 		[editTaskMutation],
 	);
 
+	const handleEditFocus = useCallback(
+		(taskId: string, isFocus: boolean) => {
+			editTaskMutation.mutate({
+				taskId: taskId,
+				editType: "is_focus",
+				newValue: isFocus,
+			});
+		},
+		[editTaskMutation],
+	);
+
 	const handleEditDueDate = useCallback(
 		(taskId: string, dueDate: Date | undefined) => {
 			editTaskMutation.mutate({
@@ -142,6 +153,7 @@ export function useTasksHandlers({
 		handleEditCategory,
 		handleEditCompleted,
 		handleEditFlagged,
+		handleEditFocus,
 		handleEditDueDate,
 		handleTaskDelete,
 		handleTaskReorder,

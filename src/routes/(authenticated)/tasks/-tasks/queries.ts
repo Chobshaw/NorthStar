@@ -9,6 +9,7 @@ import {
 	type EditTaskDescriptionSchema,
 	type EditTaskDueDateSchema,
 	type EditTaskIsFlaggedSchema,
+	type EditTaskIsFocusSchema,
 	type EditTaskOrderSchema,
 	type EditTaskTitleSchema,
 	editTask,
@@ -18,15 +19,25 @@ import type { Task } from "@/routes/(authenticated)/tasks/-tasks/types";
 
 export const getTasksQueryOptions = ({
 	categoryId,
+	isCompleted,
 	isFlagged,
-	isDueToday,
+	isInToday,
+	isInBacklog,
 }: {
 	categoryId?: string;
+	isCompleted?: boolean;
 	isFlagged?: boolean;
-	isDueToday?: boolean;
+	isInToday?: boolean;
+	isInBacklog?: boolean;
 } = {}) => ({
-	queryKey: ["tasks", { categoryId, isFlagged, isDueToday }],
-	queryFn: () => getTasks({ data: { categoryId, isFlagged, isDueToday } }),
+	queryKey: [
+		"tasks",
+		{ categoryId, isCompleted, isFlagged, isInToday, isInBacklog },
+	],
+	queryFn: () =>
+		getTasks({
+			data: { categoryId, isCompleted, isFlagged, isInToday, isInBacklog },
+		}),
 });
 
 type CreateTaskInput = {
@@ -93,6 +104,7 @@ export type EditTaskInput =
 			newValue: Category | null;
 	  }
 	| z.infer<typeof EditTaskIsFlaggedSchema>
+	| z.infer<typeof EditTaskIsFocusSchema>
 	| z.infer<typeof EditTaskDueDateSchema>
 	| z.infer<typeof EditTaskOrderSchema>;
 
@@ -141,6 +153,8 @@ export const useEditTask = () => {
 								};
 							case "is_flagged":
 								return { ...task, isFlagged: editData.newValue };
+							case "is_focus":
+								return { ...task, isFocus: editData.newValue };
 							case "due_date":
 								return { ...task, dueDate: editData.newValue };
 							case "order_index":
